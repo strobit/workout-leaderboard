@@ -20,20 +20,44 @@ def start():
     # for i, user in enumerate(users):
     #     users[i]['progress'] = random.randint(0, 100)
         # print(f"User: {user['name']}, URL: {user['url']}")
-    return render_template('leaderboard.html', users=users)
-
-
-print("Starting web server...")
-users = user_mgr.load_users_from_config(user_mgr.CONFIG_PATH)
-for i, user in enumerate(users):
-    users[i]['progress'] = random.randint(0, 100)
-print(f"Loaded users: {users}")
-
+    return render_template('leaderboard.html', users=user)
 
 @app.route("/update_users", methods=['POST'])
 def update_users():
-    global users
-    for i in range(len(users)):
-        progress = sfs_scaper.scrape_current_month(users[i]['url'])
-        users[i]['progress'] = progress/10
+    global user
+    for i in range(len(user)):
+        #progress = sfs_scaper.scrape_current_month(users[i]['url'])
+        #users[i]['progress'] = progress/10
+        user[i] = user_mgr.update_user(user[i])
     return redirect(url_for('start'))
+
+@app.route("/save_users", methods=['POST'])
+def save_users():
+    user_mgr.save_users_to_cache(user, "cache/user.json")
+    return redirect(url_for('start'))
+    
+@app.route("/load_users", methods=['POST'])
+def load_users():
+    return redirect(url_for('start'))
+
+
+
+
+# STARTUP
+
+print("Starting web server...")
+print("Try to load users from file...")
+ret = user_mgr.load_users_from_cache("cache/user.json")
+if ret == 0:
+    print("No cache found, downloading data..")
+    user = user_mgr.load_users_from_config(user_mgr.CONFIG_PATH)
+    for i in range(len(user)):
+        user[i] = user_mgr.update_user(user[i])
+        #progress = sfs_scaper.scrape_current_month(users[i]['url'])
+        #users[i]['progress'] = progress/10
+else:
+    print("Success")
+    user = ret
+
+#print(f"Loaded users: {user}")
+#sfs_scaper.extract_values(users[i]["url"])
