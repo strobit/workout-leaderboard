@@ -1,4 +1,4 @@
-import sfs_scaper
+import sfs_scraper
 import user_mgr
 import http.server
 from flask import Flask, url_for, render_template, request, flash, redirect, Response
@@ -20,20 +20,28 @@ def start():
     # for i, user in enumerate(users):
     #     users[i]['progress'] = random.randint(0, 100)
         # print(f"User: {user['name']}, URL: {user['url']}")
-    return render_template('leaderboard.html', users=user)
+    
+    # Validate users before rendering:
+    # TODO: Move this to when importing config instead.
+    u = []
+    for user in USERS:
+        if user["best_efforts"] != 0:
+            u.append(user)
+    
+    return render_template('leaderboard.html', users=u)
 
 @app.route("/update_users", methods=['POST'])
 def update_users():
-    global user
-    for i in range(len(user)):
+    global USERS
+    for i in range(len(USERS)):
         #progress = sfs_scaper.scrape_current_month(users[i]['url'])
         #users[i]['progress'] = progress/10
-        user[i] = user_mgr.update_user(user[i])
+        USERS[i] = user_mgr.update_user(USERS[i], GOALS)
     return redirect(url_for('start'))
 
 @app.route("/save_users", methods=['POST'])
 def save_users():
-    user_mgr.save_users_to_cache(user, "cache/user.json")
+    user_mgr.save_users_to_cache(USERS, "cache/user.json")
     return redirect(url_for('start'))
     
 @app.route("/load_users", methods=['POST'])
@@ -46,18 +54,22 @@ def load_users():
 # STARTUP
 
 print("Starting web server...")
+GOALS = user_mgr.load_goals_from_config(user_mgr.CONFIG_PATH)
 print("Try to load users from file...")
 ret = user_mgr.load_users_from_cache("cache/user.json")
 if ret == 0:
     print("No cache found, downloading data..")
-    user = user_mgr.load_users_from_config(user_mgr.CONFIG_PATH)
-    for i in range(len(user)):
-        user[i] = user_mgr.update_user(user[i])
+    USERS = user_mgr.load_users_from_config(user_mgr.CONFIG_PATH)
+    for i in range(len(USERS)):
+        USERS[i] = user_mgr.update_user(USERS[i], GOALS)
         #progress = sfs_scaper.scrape_current_month(users[i]['url'])
         #users[i]['progress'] = progress/10
 else:
     print("Success")
-    user = ret
+    USERS = ret
+
+user_mgr.save_users_to_cache(USERS, "cache/user.json")
+print(USERS)
 
 #print(f"Loaded users: {user}")
 #sfs_scaper.extract_values(users[i]["url"])

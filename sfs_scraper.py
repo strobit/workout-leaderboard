@@ -2,6 +2,8 @@ from datetime import datetime
 import requests
 import bs4
 import json
+import math
+#import user_mgr
 
 # def scrape_monthly(url, year, month):
 #     # Placeholder for scraping logic
@@ -36,7 +38,18 @@ def scrape_current_month(url):
     # print(ret)
     return int(ret.text)
 
-def scrape_best_efforts(url, sport):
+def timestamp_to_seconds(timestamp):
+    try:
+        t = timestamp.split(':')
+    except:
+        return 0
+    
+    seconds = 0
+    for i in range(len(t)):
+        seconds += int(t[i]) * math.pow(60, len(t) - i - 1)
+    return seconds
+
+def scrape_best_efforts(url, sport, goals=None):
     
     url = f"{url}/best-efforts.html"
     page = _scrape(url)
@@ -52,26 +65,35 @@ def scrape_best_efforts(url, sport):
         print(f"Could not find bestEfforts{sport}")
         return 0
     
-    best_effors = {}
+    best_efforts = {}
     results = results.findAll(class_="bg-white border-b")
-    for distance in results:
-        len = distance.find(class_="font-medium text-blue-600 hover:underline")
-        len = len.text.strip().replace(" ", "")
+    for res in results:
+        distance = res.find(class_="font-medium text-blue-600 hover:underline")
+        distance = distance.text.strip().replace(" ", "")
         
-        metrics = distance.findAll(class_="px-2 py-2 truncate")
+        metrics = res.findAll(class_="px-2 py-2 truncate")
         # for m in metrics:
         #     print(m.text)
-        # print("Len :", len)
+        # print("Dist :", distance)
         # print("Date:", metrics[0].text.strip())
         # print("Time:", metrics[1].text.split()[0].strip())
         # print("Name:", metrics[2].text.strip())
-        best_effors[len] = {}
-        best_effors[len]["date"] = metrics[0].text.strip()
-        best_effors[len]["time"] = metrics[1].text.split("\n")[0].strip()
-        best_effors[len]["name"] = metrics[2].text.strip()
+        best_efforts[distance] = {}
+        best_efforts[distance]["date"] = metrics[0].text.strip()
+        try:
+            best_efforts[distance]["time"] = metrics[1].text.strip().split("\n")[0]
+            best_efforts[distance]["timeSeconds"] = timestamp_to_seconds(best_efforts[distance]["time"])
+        except:
+            best_efforts[distance]["time"] = ""
+            best_efforts[distance]["timeSeconds"] = 0
+        if goals != None:
+            if distance in goals["time"]:
+                best_efforts[distance]["timeGoal"] = goals["time"][distance]
+                best_efforts[distance]["timeGoalPercentage"] = round(goals["time"][distance]*100/best_efforts[distance]["timeSeconds"], 2)
+        best_efforts[distance]["name"] = metrics[2].text.strip()
         
-    #print(best_effors)
-    return best_effors
+    #print(best_efforts)
+    return best_efforts
             
 
 def scrape_all_activities(url):
@@ -119,5 +141,9 @@ def extract_values(text):
 # text = scrape_all_activities("https://biking.strobe.nu")
 # extract_values(text)
 
-#text = scrape_best_efforts("https://biking.strobe.nu", "Run")
-#print(text)
+# text = scrape_best_efforts("https://biking.strobe.nu", "Run")
+# print(text)
+
+# GOALS = user_mgr.load_goals_from_config(user_mgr.CONFIG_PATH)
+# text = scrape_best_efforts("https://biking.strobe.nu", "Run", GOALS)
+# print(text)

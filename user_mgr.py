@@ -1,7 +1,7 @@
 import os
 import json
 import yaml
-import sfs_scaper
+import sfs_scraper
 
 CONFIG_PATH = "./config/config.yaml"
 
@@ -11,12 +11,18 @@ def load_users_from_config(config_path):
         config = yaml.safe_load(file)
     return config.get('users', [])
 
-def update_user(user):
+def load_goals_from_config(config_path):
     
-    user["progress"] = sfs_scaper.scrape_current_month(user["url"])
-    user["best_efforts"] = sfs_scaper.scrape_best_efforts(user["url"], "Run")
-    activities = sfs_scaper.scrape_all_activities(user["url"])
-    user["stats"] = sfs_scaper.extract_values(activities)
+    with open(config_path, 'r') as file:
+        config = yaml.safe_load(file)
+    return config.get('goals', [])
+
+def update_user(user, goals):
+    
+    user["progress"] = sfs_scraper.scrape_current_month(user["url"])
+    user["best_efforts"] = sfs_scraper.scrape_best_efforts(user["url"], "Run", goals)
+    activities = sfs_scraper.scrape_all_activities(user["url"])
+    user["stats"] = sfs_scraper.extract_values(activities)
         
     return user
     

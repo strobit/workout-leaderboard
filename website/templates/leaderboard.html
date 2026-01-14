@@ -40,31 +40,48 @@
 
     <!-- <progress id="file" max="100" value="70">70%</progress> -->
     <div class="leaderboard">
-        <h2>Marathon Progress</h2>
-        {% for user in users %}
-        <div class="progressbar-box">
-            <p style="width: 100px;">{{ user['name'] }}</p>
-            <progress class="progressbar" max="100" value="{{ user['stats']['longestRunMarathonPercentage'] }}">
-                {{ user['stats']['longestRunMarathonPercentage'] }} %
-            </progress>
-            <p style="padding-left: 10px;">
-                {{ user['stats']['longestRun'] }}/42 Km ({{ user['stats']['longestRunMarathonPercentage'] }} %)
-            </p>
+        <div>
+            <h2>Marathon Progress</h2>
+            {% for user in users %}
+            <div class="progressbar-box">
+                <p style="width: 100px;">{{ user['name'] }}</p>
+                <progress class="progressbar" max="100" value="{{ user['stats']['longestRunMarathonPercentage'] }}">
+                    {{ user['stats']['longestRunMarathonPercentage'] }} %
+                </progress>
+                <p style="padding-left: 10px;">
+                    {{ user['stats']['longestRun'] }}/42 Km ({{ user['stats']['longestRunMarathonPercentage'] }} %)
+                </p>
+            </div>
+            {% endfor %}
         </div>
-        {% endfor %}
-        
-        <!-- <h2>Fastest 5K</h2>
-        {% for user in users %}
-        <div class="progressbar-box">
-            <p style="width: 100px;">{{ user['name'] }}</p>
-            <progress class="progressbar" max="100" value="{{ user['best_efforts']['5Km'] }}">
-                {{ user['stats']['longestRunMarathonPercentage'] }} %
-            </progress>
-            <p style="padding-left: 10px;">
-                {{ user['stats']['longestRun'] }}/42 Km ({{ user['stats']['longestRunMarathonPercentage'] }} %)
-            </p>
+        <div>
+            <h2>Fastest 5K</h2>
+            {% for user in users %}
+            <div class="progressbar-box">
+                <p style="width: 100px;">{{ user['name'] }}</p>
+                <progress class="progressbar" max="100" value="{{ user['best_efforts']['5km']['timeGoalPercentage'] }}">
+                    {{ user['best_efforts']['5km']['timeGoalPercentage'] }} %
+                </progress>
+                <p style="padding-left: 10px;">
+                    {{ user['best_efforts']['5km']['time'] }} / {{ user['best_efforts']['5km']['timeGoal'] }} ({{ user['best_efforts']['5km']['timeGoalPercentage'] }} %)
+                </p>
+            </div>
+            {% endfor %}
         </div>
-        {% endfor %} -->
+        <div>
+            <h2>Fastest 10K</h2>
+            {% for user in users %}
+            <div class="progressbar-box">
+                <p style="width: 100px;">{{ user['name'] }}</p>
+                <progress class="progressbar" max="100" value="{{ user['best_efforts']['10km']['timeGoalPercentage'] }}">
+                    {{ user['best_efforts']['10km']['timeGoalPercentage'] }} %
+                </progress>
+                <p style="padding-left: 10px;">
+                    {{ user['best_efforts']['10km']['time'] }} / {{ user['best_efforts']['10km']['timeGoal'] }} ({{ user['best_efforts']['10km']['timeGoalPercentage'] }} %)
+                </p>
+            </div>
+            {% endfor %}
+        </div>
     </div>
 </body>
 
