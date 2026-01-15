@@ -1,0 +1,14 @@
+<div>
+    <h2>Fastest {{ distance }}</h2>
+    {% for user in users %}
+    <div class="progressbar-box">
+        <p style="width: 100px;">{{ user['name'] }}</p>
+        <progress class="progressbar" max="100" value="{{ user['best_efforts'][distance]['timeGoalPercentage'] }}">
+            {{ user['best_efforts'][distance]['timeGoalPercentage'] }} %
+        </progress>
+        <p style="padding-left: 10px;">
+            {{ user['best_efforts'][distance]['time'] }} / {{ user['best_efforts'][distance]['timeGoal'] }} ({{ user['best_efforts'][distance]['timeGoalPercentage'] }} %)
+        </p>
+    </div>
+    {% endfor %}
+</div>

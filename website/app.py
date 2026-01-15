@@ -14,6 +14,9 @@ app = Flask(__name__)
 movies = {}
 app.config['SECRET_KEY'] = '2c04d03899861c4c5b194881e1ef27c74cf8c0e55741214a'
 
+@app.route('/static/<path:name>')
+def send_static_files(name):
+    return send_from_directory(name, path)
 
 @app.route("/")
 def start():
@@ -25,10 +28,21 @@ def start():
     # TODO: Move this to when importing config instead.
     u = []
     for user in USERS:
-        if user["best_efforts"] != 0:
+        # if user["best_efforts"] != 0:
             u.append(user)
     
     return render_template('leaderboard.html', users=u)
+
+@app.route("/fastest/<distance>")
+def fastest(distance):
+    #TODO: Sanitize distance
+    u = []
+    for user in USERS:
+        if user["best_efforts"] != 0:
+            if distance in user["best_efforts"]:
+                u.append(user)
+
+    return render_template('fastest.html', users=u, distance=distance)
 
 @app.route("/update_users", methods=['POST'])
 def update_users():
@@ -65,8 +79,14 @@ if ret == 0:
         #progress = sfs_scaper.scrape_current_month(users[i]['url'])
         #users[i]['progress'] = progress/10
 else:
-    print("Success")
-    USERS = ret
+    USERS = user_mgr.load_users_from_config(user_mgr.CONFIG_PATH)
+    if len(USERS) != len(ret):
+        print("Cache not up to date, updating anyway")
+        for i in range(len(USERS)):
+            USERS[i] = user_mgr.update_user(USERS[i], GOALS)
+    else:
+        print("Successfully loaded data from cache")
+        USERS = ret
 
 user_mgr.save_users_to_cache(USERS, "cache/user.json")
 print(USERS)

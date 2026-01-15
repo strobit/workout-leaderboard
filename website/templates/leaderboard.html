@@ -3,27 +3,25 @@
 
 <head>
     <title>Leaderboard</title>
-    <style>
-        body {
-            background-color: #505257;
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
-        .leaderboard {
-            margin-bottom: 10px;
-            display: flex;
-            flex-direction: column;
-        }
-        .progressbar-box {
-            align-items: center;
-            display: flex;
-        }
-        .progressbar {
-            width: 70%;
-            height: 20px;
-            accent-color: #4caf50;
-        }
-    </style>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-load]").forEach(div => {
+        const url = div.getAttribute("data-load");
+
+        fetch(url)
+        .then(r => r.text())
+        .then(html => {
+            div.innerHTML = html;
+        })
+        .catch(err => {
+            div.innerHTML = `<p style="color:red;">Failed to load ${url}</p>`;
+        });
+    });
+    });
+    </script>
 </head>
 
 <body>
@@ -54,34 +52,10 @@
             </div>
             {% endfor %}
         </div>
-        <div>
-            <h2>Fastest 5K</h2>
-            {% for user in users %}
-            <div class="progressbar-box">
-                <p style="width: 100px;">{{ user['name'] }}</p>
-                <progress class="progressbar" max="100" value="{{ user['best_efforts']['5km']['timeGoalPercentage'] }}">
-                    {{ user['best_efforts']['5km']['timeGoalPercentage'] }} %
-                </progress>
-                <p style="padding-left: 10px;">
-                    {{ user['best_efforts']['5km']['time'] }} / {{ user['best_efforts']['5km']['timeGoal'] }} ({{ user['best_efforts']['5km']['timeGoalPercentage'] }} %)
-                </p>
-            </div>
-            {% endfor %}
-        </div>
-        <div>
-            <h2>Fastest 10K</h2>
-            {% for user in users %}
-            <div class="progressbar-box">
-                <p style="width: 100px;">{{ user['name'] }}</p>
-                <progress class="progressbar" max="100" value="{{ user['best_efforts']['10km']['timeGoalPercentage'] }}">
-                    {{ user['best_efforts']['10km']['timeGoalPercentage'] }} %
-                </progress>
-                <p style="padding-left: 10px;">
-                    {{ user['best_efforts']['10km']['time'] }} / {{ user['best_efforts']['10km']['timeGoal'] }} ({{ user['best_efforts']['10km']['timeGoalPercentage'] }} %)
-                </p>
-            </div>
-            {% endfor %}
-        </div>
+        <div data-load="/fastest/1km"></div>
+        <div data-load="/fastest/5km"></div>
+        <div data-load="/fastest/10km"></div>
+
     </div>
 </body>
 
