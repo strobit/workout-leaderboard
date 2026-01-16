@@ -43,18 +43,19 @@
             {% for user in users %}
             <div class="progressbar-box">
                 <p style="width: 100px;">{{ user['name'] }}</p>
-                <progress class="progressbar" max="100" value="{{ user['stats']['longestRunMarathonPercentage'] }}">
-                    {{ user['stats']['longestRunMarathonPercentage'] }} %
+                <progress class="progressbar" max="100" value="{{ user.data['stats']['longestRunMarathonPercentage'] }}">
+                    {{ user.data['stats']['longestRunMarathonPercentage'] }} %
                 </progress>
                 <p style="padding-left: 10px;">
-                    {{ user['stats']['longestRun'] }}/42 Km ({{ user['stats']['longestRunMarathonPercentage'] }} %)
+                    {{ user.data['stats']['longestRun'] }}/42 Km ({{ user.data['stats']['longestRunMarathonPercentage'] }} %)
                 </p>
             </div>
             {% endfor %}
         </div>
-        <div data-load="/fastest/1km"></div>
+        <!-- <div data-load="/fastest/1km"></div>
         <div data-load="/fastest/5km"></div>
         <div data-load="/fastest/10km"></div>
+        <div data-load="/fastest/15km"></div> -->
 
     </div>
 </body>

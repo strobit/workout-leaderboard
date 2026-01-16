@@ -89,7 +89,8 @@ def scrape_best_efforts(url, sport, goals=None):
         if goals != None:
             if distance in goals["time"]:
                 best_efforts[distance]["timeGoal"] = goals["time"][distance]
-                best_efforts[distance]["timeGoalPercentage"] = round(goals["time"][distance]*100/best_efforts[distance]["timeSeconds"], 2)
+                if best_efforts[distance]["timeSeconds"] != 0:
+                    best_efforts[distance]["timeGoalPercentage"] = round(goals["time"][distance]*100/best_efforts[distance]["timeSeconds"], 2)
         best_efforts[distance]["name"] = metrics[2].text.strip()
         
     #print(best_efforts)
