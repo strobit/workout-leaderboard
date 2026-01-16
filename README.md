@@ -15,6 +15,8 @@ python3 -m flask --debug --app website/app.py run --host=0.0.0.0
 ```
 ## Installation
 ```bash
-pip install flask
-
+sudo apt install python3-yaml python3-flask python3-bs4 python3-requests
+```
+```bash
+git clone https://github.com/strobit/workout-leaderboard
 ```
