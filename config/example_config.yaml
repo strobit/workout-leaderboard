@@ -1,0 +1,44 @@
+users:
+  - name: person1
+    url: https://website.domain.tld
+    'goals': {
+      'weekly': [
+        # Cycling
+        { label: 'Cycling', type: 'distance', unit: 'km', goal: 200,  sportTypesToInclude: ['Ride', 'MountainBikeRide', 'GravelRide', 'VirtualRide'] }, # Would result in 10000 Km/year (833.33 Km/month) (194,4444 m/day)
+        { label: 'Cycling', type: 'movingTime', unit: 'hour', goal: 4,  sportTypesToInclude: ['Ride', 'MountainBikeRide', 'GravelRide', 'VirtualRide'] },
+        { label: 'Cycling', type: 'elevation', unit: 'm', goal: 1000,  sportTypesToInclude: ['Ride', 'MountainBikeRide', 'GravelRide', 'VirtualRide'] },
+        # Running
+        { label: 'Running', type: 'distance', unit: 'km', goal: 10,  sportTypesToInclude: ['Run'] },
+        #{ label: 'Running', type: 'movingTime', unit: 'hour', goal: 2,  sportTypesToInclude: ['Run'] },
+      ],
+      'monthly': [
+        # Cycling
+        { label: 'Cycling', type: 'distance', unit: 'km', goal: 850,  sportTypesToInclude: ['Ride', 'MountainBikeRide', 'GravelRide', 'VirtualRide'] }, # Would result in 10000 Km/year (833.33 Km/month)
+        #{ label: 'Cycling', type: 'movingTime', unit: 'hour', goal: 30,  sportTypesToInclude: ['Ride', 'MountainBikeRide', 'GravelRide', 'VirtualRide'] },
+        { label: 'Running', type: 'distance', unit: 'km', goal: 20,  sportTypesToInclude: ['Run'] },
+      ],
+      'yearly': [
+        { label: 'Cycling', type: 'distance', unit: 'km', goal: 10000,  sportTypesToInclude: ['Ride', 'MountainBikeRide', 'GravelRide', 'VirtualRide'] }, # 10KKm a year. 10 Megameter
+        { label: 'Running', type: 'distance', unit: 'km', goal: 520,  sportTypesToInclude: ['Run'] }, # Approx 10 km/week
+      ],
+      'lifetime': [
+        { label: 'Cycling', type: 'distance', unit: 'km', goal: 40075,  sportTypesToInclude: ['Ride', 'MountainBikeRide', 'GravelRide', 'VirtualRide'] }, # Earth circumference
+        { label: 'Cycling', type: 'movingTime', unit: 'hour', goal: 10000,  sportTypesToInclude: ['Ride', 'MountainBikeRide', 'GravelRide', 'VirtualRide'] }, # 10000 hours = Expert
+        { label: 'Running', type: 'distance', unit: 'km', goal: 1572,  sportTypesToInclude: ['Run'] }, # Sweden length
+      ],
+    }
+  - name: person2
+    'goals': {
+      'weekly': [
+        { label: 'Running', type: 'distance', unit: 'km', goal: 15,  sportTypesToInclude: ['Run'] },
+        ],
+    }
+    url: http://ip.ip.ip.ip:port/
+
+goals:
+  time:
+    1km: 100
+    5km: 1200
+    10km: 2400
+    15km: 3000
+  

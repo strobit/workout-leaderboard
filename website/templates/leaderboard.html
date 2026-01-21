@@ -7,21 +7,37 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
     <script>
-    document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll("[data-load]").forEach(div => {
-        const url = div.getAttribute("data-load");
+    function loadRecursive(root=document) {
+    const elements = root.querySelectorAll("[data-src]");
 
-        fetch(url)
-        .then(r => r.text())
-        .then(html => {
-            div.innerHTML = html;
-        })
-        .catch(err => {
-            div.innerHTML = `<p style="color:red;">Failed to load ${url}</p>`;
-        });
+    elements.forEach(async el => {
+        const url = el.getAttribute("data-src");
+
+        try {
+        const response = await fetch(url);
+        const html = await response.text();
+
+        // Insert the HTML
+        el.innerHTML = html;
+
+        // Remove the attribute so we don't reload it again
+        el.removeAttribute("data-src");
+
+        // Recursively load any new data-src elements inside this element
+        loadRecursive(el);
+
+        } catch (err) {
+        el.innerHTML = `<p style="color:red;">Failed to load ${url}</p>`;
+        }
     });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+    loadRecursive();
     });
     </script>
+
+
 </head>
 
 <body>
@@ -53,9 +69,12 @@
             {% endfor %}
         </div>
         <!-- <div data-load="/fastest/1km"></div>
-        <div data-load="/fastest/5km"></div>
-        <div data-load="/fastest/10km"></div>
-        <div data-load="/fastest/15km"></div> -->
+        <div data-src="/fastest/5km"></div>
+        <div data-src="/fastest/10km"></div>
+        <div data-src="/fastest/15km"></div> -->
+        <div data-src="/strobe/goals"></div>
+        <div data-src="/HP/goals"></div>
+
 
     </div>
 </body>

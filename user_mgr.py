@@ -3,6 +3,7 @@ import json
 import yaml
 import sfs_scraper
 import jsonpickle
+from datetime import datetime, timedelta
 
 CONFIG_PATH = "./config/config.yaml"
 
@@ -39,20 +40,68 @@ def load_users_from_cache(path):
         return 0
     return recreated_obj
 
+
 class Goal:
     def __init__(self, timeframe, data):
-        print("GOAL:")
-        print(data)
-        
+        self.timeframe = timeframe
         self.label = data["label"]
         self.type = data["type"]
         self.unit = data["unit"]
         self.goal = data["goal"]
         self.sportTypesToInclude = data["sportTypesToInclude"]
+        self.progress = 0
+        self.progressPercentage = 0
         
-    def calculate_progress(self):
-        scrape_current_month(self,user)
+    def is_activity_part_of_goal(self, activity, interval):
+        if not activity["filterables"]["sportType"] in self.sportTypesToInclude:
+            return False
         
+        #TODO: Should I really need to divide by 1000 here?
+        activity_time = int(activity["filterables"]["start-date"]/1000)
+        if activity_time < interval[0] or activity_time > interval[1]:
+            return False
+
+        return True
+        
+    def calculate_progress(self, activities):
+        if activities == None:
+            return
+        a_part = []
+        if self.timeframe == "weekly":
+            interval = sfs_scraper.current_week_timestamps()
+        elif self.timeframe == "monthly":
+            interval = sfs_scraper.current_month_timestamps()
+        elif self.timeframe == "yearly":
+            interval = sfs_scraper.current_year_timestamps()
+        elif self.timeframe == "lifetime":
+            interval = sfs_scraper.current_lifetime_timestamps()
+        else:
+            print(f"Timeframe not implemented: {self.timeframe}")
+            return
+            
+        #print(activities)
+        for a in activities:
+            if self.is_activity_part_of_goal(a, interval):
+                a_part.append(a)
+        
+        if self.type == 'distance':
+            filter = "distance"
+        elif self.type == 'movingTime':
+            filter = "moving-time"
+        elif self.type == 'elevation':
+            filter = "elevation"
+        elif self.type == 'calories':
+            filter = "calories"
+        else:
+            print(f"Goal not implemented: {self.type}")
+            return
+        
+        self.progress = 0
+        for a in a_part:
+            self.progress += a["summables"][filter]
+        self.progress = round(self.progress)
+        self.progressPercentage = round(self.progress / self.goal * 100)
+
 
 class User:
     def __init__(self, data):
@@ -67,27 +116,32 @@ class User:
                     self.goals.append(Goal(timeframe=time, data=entry))
         else:
             self.goals = None
-        
-    def update_user(self, goals):
+
+    def update_user(self, global_goals):
         self.data = {}
         self.data["progress"] = sfs_scraper.scrape_current_month(self.url)
-        self.data["best_efforts"] = sfs_scraper.scrape_best_efforts(self.url, "Run", goals)
-        self.data["activities"] = sfs_scraper.scrape_all_activities(self.url)
-        self.data["stats"] = sfs_scraper.extract_values(self.data["activities"])
+        self.data["best_efforts"] = sfs_scraper.scrape_best_efforts(self.url, "Run", global_goals)
+        text = sfs_scraper.scrape_all_activities(self.url)
+        self.data["stats"] = sfs_scraper.extract_values(text)
+        if text != 0:
+            self.data["activities"] = json.loads(text)
+        else:
+            self.data["activities"] = None
         
+        if self.goals != None:
+            for g in self.goals:
+                g.calculate_progress(self.data["activities"])
+
     def toJSON(self):
         return json.dumps(
             self,
             default=lambda o: o.__dict__, 
             sort_keys=True,
             indent=4)
-            
-        
-# def calculate_goal_progress(users):
-#     for u in users:
-#         p = []
-#         if "goals" in u:
-#             if "monthly" in u["goals"]:
-#                 if "distance" in u["goals"]
-#                     run =
+
                     
+def get_user_from_name(users, username):
+    for u in users:
+        if u.name == username:
+            return u
+    return None
