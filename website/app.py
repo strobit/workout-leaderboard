@@ -45,25 +45,65 @@ def fastest(distance):
 
     return render_template('fastest.html', users=u, distance=distance)
 
+@app.route("/user/<username>")
+def user_page(username):
+    user = user_mgr.get_user_from_name(USERS, username)
+    if user is None:
+        return render_template('static/404.html'), 404
+    return render_template('/user.html', user=user)
 
 # This function should display each users individual goals, and if they have completed them
 @app.route("/<username>/goals")
-def goals(username):
+def goals_user(username):
     # TODO: Sanitize distance
     user = user_mgr.get_user_from_name(USERS, username)
     if user is None:
-        return render_template('404.html'), 404
-    return render_template('goals.html', user=user)
-        
+        return render_template('static/404.html'), 404
+    return render_template('/goals/goals_user.html', user=user)
+
+@app.route("/goals")
+def goals():
+    # TODO: Sanitize distance
+    
+    timeframes = ["weekly", "monthly", "yearly", "lifetime"]
+    users=[]
+    for u in USERS:
+        if not u.goals is None:
+            users.append(u)
+    return render_template('goals/goals.html', users=users, timeframes=timeframes)
+
+@app.route("/goals/<timeframe>")
+def goals_timeframe(timeframe):
+    # TODO: Sanitize distance
+    user = user_mgr.get_user_from_name(USERS, username)
+    if user is None:
+        return render_template('static/404.html'), 404
+    return render_template('goals/goals_timeframe.html', user=user)
+
+@app.route("/<username>/goals/<timeframe>")
+def goals_user_timeframe(username, timeframe):
+    # TODO: Sanitize distance
+    user = user_mgr.get_user_from_name(USERS, username)
+    if user is None or user.goals is None:
+        return render_template('static/404.html'), 404
+    
+    goal_list = []
+    for g in user.goals:
+        if g.timeframe == timeframe:
+            goal_list.append(g)
+    
+    return render_template('/goals/goals_user_timeframe.html', user=user, goals=goal_list, timeframe=timeframe)
+
+#TODO: Decide if this function is needed
 @app.route("/<username>/goal/<int:i>")
 def goal(username, i):
     #TODO: Sanitize distance
     user = user_mgr.get_user_from_name(USERS, username)
     if user == None:
-        return render_template('404.html'), 404
+        return render_template('static/404.html'), 404
     #for goal in user.goals:
         
-    return render_template('goal.html', user=user)
+    return render_template('goals/goal.html', user=user)
 
 @app.route("/update_users", methods=['POST'])
 def update_users():

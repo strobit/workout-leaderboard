@@ -1,10 +1,5 @@
 <div>
     <h2>Goals for {{ user.name }}</h2>
-    <!-- {% for i in range(user.goals|length) %}
-    <div class="goals-box">
-        <div data-src="/{{user.name}}/goal/{{i}}"></div>
-    </div>
-    {% endfor %} -->
     {% for goal in user.goals %}
     <div class="progressbar-box">
         <p style="width: 100px;">{{ goal.label }} {{ goal.type }}</p>

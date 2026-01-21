@@ -52,6 +52,15 @@
         <button type="submit">Update Users</button>
     </form>
 
+    <h3>Userpages</h3>
+    <div>    
+        {% for user in users %}
+        <form action="/user/{{user.name}}">
+            <input type="submit" value="{{user.name}}" />
+        </form>
+        {% endfor %}
+    </div>
+
     <!-- <progress id="file" max="100" value="70">70%</progress> -->
     <div class="leaderboard">
         <div>
@@ -72,9 +81,12 @@
         <div data-src="/fastest/5km"></div>
         <div data-src="/fastest/10km"></div>
         <div data-src="/fastest/15km"></div> -->
-        <div data-src="/strobe/goals"></div>
-        <div data-src="/HP/goals"></div>
 
+        <!-- <div data-src="/strobe/goals"></div>
+        <div data-src="/HP/goals"></div> -->
+        <div data-src="/goals"></div>
+
+        
 
     </div>
 </body>

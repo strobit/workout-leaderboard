@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>{{user.name}}</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script>
+    function loadRecursive(root=document) {
+    const elements = root.querySelectorAll("[data-src]");
+
+    elements.forEach(async el => {
+        const url = el.getAttribute("data-src");
+
+        try {
+        const response = await fetch(url);
+        const html = await response.text();
+
+        // Insert the HTML
+        el.innerHTML = html;
+
+        // Remove the attribute so we don't reload it again
+        el.removeAttribute("data-src");
+
+        // Recursively load any new data-src elements inside this element
+        loadRecursive(el);
+
+        } catch (err) {
+        el.innerHTML = `<p style="color:red;">Failed to load ${url}</p>`;
+        }
+    });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+    loadRecursive();
+    });
+    </script>
+
+
+</head>
+
+<body>
+    <h1>Page for {{user.name}}</h1>
+    <p>
+        On this page, it would be nice to see like a graph or something displaying the progress towads the goal.
+        Like statistics with red or green number being shown. For example:
+        This day (23/1), you are should be at 850/31*23=630 km, meaning you are 
+        <span style="color: #c21f1f">-23km</span>
+        behind the progress towards your goal of 850 km a month.
+    </p>
+    <div data-src="/{{user.name}}/goals"></div>
+
+</body>
+
+</html>
