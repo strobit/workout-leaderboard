@@ -2,7 +2,10 @@
 <h2>User Goals</h2>
 
 {% for t in timeframes %}
-    {% for u in users %}
-        <div data-src="/{{u.name}}/goals/{{t}}"></div>
-    {% endfor %}
+    <h3>{{t}} goals</h3>
+    <div style="background-color: rgb(139, 139, 139); ">
+        {% for u in users %}
+            <div data-src="/{{u.name}}/goals/{{t}}"></div>
+        {% endfor %}
+    </div>
 {% endfor %}

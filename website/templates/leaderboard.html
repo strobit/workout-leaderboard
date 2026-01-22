@@ -42,18 +42,21 @@
 
 <body>
     <h1>Statistics</h1>
-    <form action="/save_users" method="post">
-        <button type="submit">Save Users</button>
-    </form>
-    <form action="/load_users" method="post">
-        <button type="submit">Load Users</button>
-    </form>
-    <form action="/update_users" method="post">
-        <button type="submit">Update Users</button>
-    </form>
+    <h3>Server Controls</h3>
+    <div style="display: flex;">
+        <form action="/save_users" method="post">
+            <button type="submit">Save Users</button>
+        </form>
+        <form action="/load_users" method="post">
+            <button type="submit">Load Users</button>
+        </form>
+        <form action="/update_users" method="post">
+            <button type="submit">Update Users</button>
+        </form>
+    </div>
 
-    <h3>Userpages</h3>
-    <div>    
+    <h3>User Pages</h3>
+    <div style="display: flex;">    
         {% for user in users %}
         <form action="/user/{{user.name}}">
             <input type="submit" value="{{user.name}}" />

@@ -16,6 +16,16 @@ app.run(use_reloader=False)
 movies = {}
 app.config['SECRET_KEY'] = '2c04d03899861c4c5b194881e1ef27c74cf8c0e55741214a'
 
+@app.errorhandler(404)
+# inbuilt function which takes error as parameter
+def not_found(e):
+# defining function
+  return render_template("error/404.html")
+
+@app.errorhandler(500)
+def internal_server_error(e):
+    print(e)
+    return render_template("error/500.html")
 
 @app.route('/static/<path:name>')
 def send_static_files(name):
@@ -49,16 +59,18 @@ def fastest(distance):
 def user_page(username):
     user = user_mgr.get_user_from_name(USERS, username)
     if user is None:
-        return render_template('static/404.html'), 404
+        return render_template('error/404.html'), 404
     return render_template('/user.html', user=user)
 
 # This function should display each users individual goals, and if they have completed them
-@app.route("/<username>/goals")
+@app.route("/user/<username>/goals")
 def goals_user(username):
     # TODO: Sanitize distance
     user = user_mgr.get_user_from_name(USERS, username)
     if user is None:
-        return render_template('static/404.html'), 404
+        return render_template('error/404.html'), 404
+    if user.goals is None:
+        return render_template('error/404.html'), 404
     return render_template('/goals/goals_user.html', user=user)
 
 @app.route("/goals")
@@ -77,7 +89,7 @@ def goals_timeframe(timeframe):
     # TODO: Sanitize distance
     user = user_mgr.get_user_from_name(USERS, username)
     if user is None:
-        return render_template('static/404.html'), 404
+        return render_template('error/404.html'), 404
     return render_template('goals/goals_timeframe.html', user=user)
 
 @app.route("/<username>/goals/<timeframe>")
@@ -85,7 +97,7 @@ def goals_user_timeframe(username, timeframe):
     # TODO: Sanitize distance
     user = user_mgr.get_user_from_name(USERS, username)
     if user is None or user.goals is None:
-        return render_template('static/404.html'), 404
+        return render_template('error/404.html'), 404
     
     goal_list = []
     for g in user.goals:
@@ -100,7 +112,7 @@ def goal(username, i):
     #TODO: Sanitize distance
     user = user_mgr.get_user_from_name(USERS, username)
     if user == None:
-        return render_template('static/404.html'), 404
+        return render_template('error/404.html'), 404
     #for goal in user.goals:
         
     return render_template('goals/goal.html', user=user)
