@@ -1,4 +1,5 @@
 
+from website import sfs_scraper, user_mgr
 import random
 import os
 import json
@@ -9,10 +10,8 @@ import user_mgr
 import http.server
 
 import sys
-sys.path.append('../')
 
 app = Flask(__name__)
-app.run(use_reloader=False)
 movies = {}
 app.config['SECRET_KEY'] = '2c04d03899861c4c5b194881e1ef27c74cf8c0e55741214a'
 
