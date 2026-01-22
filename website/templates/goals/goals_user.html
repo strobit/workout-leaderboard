@@ -1,0 +1,14 @@
+<div>
+    <h2>Goals for {{ user.name }}</h2>
+    {% for goal in user.goals %}
+    <div class="progressbar-box">
+        <p style="width: 100px;">{{ goal.label }} {{ goal.type }}</p>
+        <progress class="progressbar" max="100" value="{{ goal.progressPercentage }}">
+            {{ goal.progressPercentage }} %
+        </progress>
+        <p style="padding-left: 10px;">
+            {{ goal.progress }} / {{ goal.goal }} {{ goal.unit }} ( {{ goal.progressPercentage }} %)
+        </p>
+    </div>
+    {% endfor %}
+</div>

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 import requests
 import bs4
 import json
@@ -89,7 +89,8 @@ def scrape_best_efforts(url, sport, goals=None):
         if goals != None:
             if distance in goals["time"]:
                 best_efforts[distance]["timeGoal"] = goals["time"][distance]
-                best_efforts[distance]["timeGoalPercentage"] = round(goals["time"][distance]*100/best_efforts[distance]["timeSeconds"], 2)
+                if best_efforts[distance]["timeSeconds"] != 0:
+                    best_efforts[distance]["timeGoalPercentage"] = round(goals["time"][distance]*100/best_efforts[distance]["timeSeconds"], 2)
         best_efforts[distance]["name"] = metrics[2].text.strip()
         
     #print(best_efforts)
@@ -103,10 +104,10 @@ def scrape_all_activities(url):
         return 0
     return page.text
 
-def get_longest_distance(activites, category):
+def get_longest_distance(activities, category):
     max = 0
     try:
-        for a in activites:
+        for a in activities:
             if a["filterables"]["sportType"] == category:
                 dist = a["summables"]["distance"]
                 if dist > max:
@@ -133,8 +134,73 @@ def extract_values(text):
     #     print(a["summables"]["distance"])
 
 
+# def week_dates():
+#     today = datetime.today()
+#     start_of_week = today - timedelta(days=today.weekday())  # Monday
+#     week_dates = [start_of_week + timedelta(days=i) for i in range(7)]
+#     return week_dates
+
+from datetime import datetime, timedelta
+
+from datetime import datetime, timedelta
+
+def current_week_timestamps():
+    now = datetime.now()
+
+    start_of_week = now - timedelta(days=now.weekday())
+    start_of_week = start_of_week.replace(hour=0, minute=0, second=0, microsecond=0)
+
+    end_of_week = start_of_week + timedelta(days=6, hours=23, minutes=59, seconds=59)
+
+    return int(start_of_week.timestamp()), int(end_of_week.timestamp())
 
 
+def current_month_timestamps():
+    now = datetime.now()
+
+    start_of_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+    if now.month == 12:
+        next_month = now.replace(year=now.year + 1, month=1, day=1)
+    else:
+        next_month = now.replace(month=now.month + 1, day=1)
+
+    end_of_month = next_month - timedelta(seconds=1)
+
+    return int(start_of_month.timestamp()), int(end_of_month.timestamp())
+
+
+def current_year_timestamps():
+    now = datetime.now()
+
+    # First day of the year
+    start_of_year = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+
+    # First day of next year
+    next_year = now.replace(year=now.year + 1, month=1, day=1)
+
+    # Last moment of current year
+    end_of_year = next_year - timedelta(seconds=1)
+
+    return int(start_of_year.timestamp()), int(end_of_year.timestamp())
+
+def current_lifetime_timestamps():
+    now = datetime.now()
+    next_year = now.replace(year=now.year + 1, month=1, day=1)
+    end_of_year = next_year - timedelta(seconds=1)
+
+    return 0, int(end_of_year.timestamp())
+
+
+# Example usage:
+print("Week:", current_week_timestamps())
+print("Month:", current_month_timestamps())
+print("Year:", current_year_timestamps())
+
+
+
+
+# TEST CASES
 # ret = scrape_current_month("https://biking.strobe.nu")
 # print(ret)
 
@@ -147,3 +213,5 @@ def extract_values(text):
 # GOALS = user_mgr.load_goals_from_config(user_mgr.CONFIG_PATH)
 # text = scrape_best_efforts("https://biking.strobe.nu", "Run", GOALS)
 # print(text)
+
+#print(week_dates())

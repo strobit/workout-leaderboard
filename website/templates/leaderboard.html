@@ -7,34 +7,62 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
     <script>
-    document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll("[data-load]").forEach(div => {
-        const url = div.getAttribute("data-load");
+    function loadRecursive(root=document) {
+    const elements = root.querySelectorAll("[data-src]");
 
-        fetch(url)
-        .then(r => r.text())
-        .then(html => {
-            div.innerHTML = html;
-        })
-        .catch(err => {
-            div.innerHTML = `<p style="color:red;">Failed to load ${url}</p>`;
-        });
+    elements.forEach(async el => {
+        const url = el.getAttribute("data-src");
+
+        try {
+        const response = await fetch(url);
+        const html = await response.text();
+
+        // Insert the HTML
+        el.innerHTML = html;
+
+        // Remove the attribute so we don't reload it again
+        el.removeAttribute("data-src");
+
+        // Recursively load any new data-src elements inside this element
+        loadRecursive(el);
+
+        } catch (err) {
+        el.innerHTML = `<p style="color:red;">Failed to load ${url}</p>`;
+        }
     });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+    loadRecursive();
     });
     </script>
+
+
 </head>
 
 <body>
     <h1>Statistics</h1>
-    <form action="/save_users" method="post">
-        <button type="submit">Save Users</button>
-    </form>
-    <form action="/load_users" method="post">
-        <button type="submit">Load Users</button>
-    </form>
-    <form action="/update_users" method="post">
-        <button type="submit">Update Users</button>
-    </form>
+    <h3>Server Controls</h3>
+    <div style="display: flex;">
+        <form action="/save_users" method="post">
+            <button type="submit">Save Users</button>
+        </form>
+        <form action="/load_users" method="post">
+            <button type="submit">Load Users</button>
+        </form>
+        <form action="/update_users" method="post">
+            <button type="submit">Update Users</button>
+        </form>
+    </div>
+
+    <h3>User Pages</h3>
+    <div style="display: flex;">    
+        {% for user in users %}
+        <form action="/user/{{user.name}}">
+            <input type="submit" value="{{user.name}}" />
+        </form>
+        {% endfor %}
+    </div>
 
     <!-- <progress id="file" max="100" value="70">70%</progress> -->
     <div class="leaderboard">
@@ -43,18 +71,25 @@
             {% for user in users %}
             <div class="progressbar-box">
                 <p style="width: 100px;">{{ user['name'] }}</p>
-                <progress class="progressbar" max="100" value="{{ user['stats']['longestRunMarathonPercentage'] }}">
-                    {{ user['stats']['longestRunMarathonPercentage'] }} %
+                <progress class="progressbar" max="100" value="{{ user.data['stats']['longestRunMarathonPercentage'] }}">
+                    {{ user.data['stats']['longestRunMarathonPercentage'] }} %
                 </progress>
                 <p style="padding-left: 10px;">
-                    {{ user['stats']['longestRun'] }}/42 Km ({{ user['stats']['longestRunMarathonPercentage'] }} %)
+                    {{ user.data['stats']['longestRun'] }}/42 Km ({{ user.data['stats']['longestRunMarathonPercentage'] }} %)
                 </p>
             </div>
             {% endfor %}
         </div>
-        <div data-load="/fastest/1km"></div>
-        <div data-load="/fastest/5km"></div>
-        <div data-load="/fastest/10km"></div>
+        <!-- <div data-load="/fastest/1km"></div>
+        <div data-src="/fastest/5km"></div>
+        <div data-src="/fastest/10km"></div>
+        <div data-src="/fastest/15km"></div> -->
+
+        <!-- <div data-src="/strobe/goals"></div>
+        <div data-src="/HP/goals"></div> -->
+        <div data-src="/goals"></div>
+
+        
 
     </div>
 </body>
