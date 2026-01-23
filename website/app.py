@@ -4,6 +4,9 @@ import random
 import os
 import json
 import http
+import threading
+import time
+from datetime import datetime, timedelta
 
 from flask import Flask, url_for, render_template, request, redirect, Response
 import http.server
@@ -145,6 +148,29 @@ def load_users():
         return ('', 204)
     return redirect(url_for('start'))
 
+def update_at_top_of_hour():
+    def loop():
+        while True:
+            now = datetime.now()
+
+            # Compute next top-of-hour
+            next_hour = (now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1, minutes=1))
+
+            # Sleep until next hour
+            sleep_seconds = (next_hour - now).total_seconds()
+            print("Next update in: " + str(sleep_seconds))
+            time.sleep(sleep_seconds)
+
+            # Run the task
+            print("Triggering automatic update...")
+            for u in USERS:
+                u.update_user(GOALS)
+            print("Finished automatic update.")
+    
+    print("Starting thread triggering an update each hour.")
+    t = threading.Thread(target=loop, daemon=True)
+    t.start()
+    return t
 
 
 
@@ -189,5 +215,7 @@ else:
 
 #print(f"Loaded users: {user}")
 print("Loaded users: " + str([u.name for u in USERS]))
+
+update_at_top_of_hour()
 
 #sfs_scaper.extract_values(users[i]["url"])
