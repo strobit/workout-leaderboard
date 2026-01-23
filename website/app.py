@@ -6,12 +6,11 @@ import json
 import http
 
 from flask import Flask, url_for, render_template, request, redirect, Response
-import user_mgr
 import http.server
 
 import sys
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='static')
 app.config['SECRET_KEY'] = '2c04d03899861c4c5b194881e1ef27c74cf8c0e55741214a'
 
 @app.errorhandler(404)
@@ -25,9 +24,9 @@ def internal_server_error(e):
     print(e)
     return render_template("error/500.html")
 
-@app.route('/static/<path:name>')
-def send_static_files(name):
-    return send_from_directory(name, path)
+# @app.route('/static/<path:name>')
+# def send_static_files(name):
+#     return send_from_directory(name, path)
 
 
 @app.route("/")
