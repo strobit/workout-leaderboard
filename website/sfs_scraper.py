@@ -193,9 +193,9 @@ def current_lifetime_timestamps():
 
 
 # Example usage:
-print("Week:", current_week_timestamps())
-print("Month:", current_month_timestamps())
-print("Year:", current_year_timestamps())
+# print("Week:", current_week_timestamps())
+# print("Month:", current_month_timestamps())
+# print("Year:", current_year_timestamps())
 
 
 

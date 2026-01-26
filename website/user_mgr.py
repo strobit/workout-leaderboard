@@ -1,9 +1,9 @@
 import os
 import json
 import yaml
-import sfs_scraper
 import jsonpickle
 from datetime import datetime, timedelta
+from website import sfs_scraper
 
 CONFIG_PATH = "./config/config.yaml"
 
