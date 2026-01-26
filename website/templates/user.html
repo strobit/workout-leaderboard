@@ -41,20 +41,21 @@
 </head>
 
 <body>
-    <h1>Page for {{user.name}}</h1>
+    <h1 style="text-align: center;">Page for {{user.name}}</h1>
     <p>
-        On this page, it would be nice to see like a graph or something displaying the progress towads the goal.
-        Like statistics with red or green number being shown. For example:
-        This day (23/1), you are should be at 850/31*23=630 km, meaning you are 
-        <span style="color: #c21f1f">-23km</span>
-        behind the progress towards your goal of 850 km a month.
+        This page is a personal page for each user.
+        It currently displays the progress towards each user-defined goal.
+        It also calculates if the user is on-track towards achieving their goal, i.e,
+        On the date (23/1), with a goal of 850 km the user should be at be at 850/31*23=630 km, meaning that they are 
+        <span style="color: #aa2828">-23km</span>
+        behind the progress towards the goal of 850 km a month.
     </p>
     <p>
         Another thing is stats I guess.
     </p>
     <!-- <div data-src="/user/{{user.name}}/goals"></div> -->
     {% for t in timeframes %}
-    <div style="background-color: rgb(139, 139, 139); ">
+    <div>
         <div data-src="/{{user.name}}/goals/{{t}}/details"></div>
     </div>
     {% endfor %}
