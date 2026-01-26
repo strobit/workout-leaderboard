@@ -68,13 +68,13 @@ class Goal:
             return
         a_part = []
         if self.timeframe == "weekly":
-            interval = sfs_scraper.current_week_timestamps()
+            interval, self.daysTotal, self.daysPassed = sfs_scraper.current_week_timestamps()
         elif self.timeframe == "monthly":
-            interval = sfs_scraper.current_month_timestamps()
+            interval, self.daysTotal, self.daysPassed = sfs_scraper.current_month_timestamps()
         elif self.timeframe == "yearly":
-            interval = sfs_scraper.current_year_timestamps()
+            interval, self.daysTotal, self.daysPassed = sfs_scraper.current_year_timestamps()
         elif self.timeframe == "lifetime":
-            interval = sfs_scraper.current_lifetime_timestamps()
+            interval, self.daysTotal, self.daysPassed = sfs_scraper.current_lifetime_timestamps()
         else:
             print(f"Timeframe not implemented: {self.timeframe}")
             return
@@ -101,6 +101,12 @@ class Goal:
             self.progress += a["summables"][filter]
         self.progress = round(self.progress)
         self.progressPercentage = round(self.progress / self.goal * 100)
+
+        self.daysPassed += 1 # The current day should be counted as passed.
+        self.onTrackDailyAverage = round(self.goal/self.daysTotal, 2)
+        self.onTrackValue = self.daysPassed/self.daysTotal * self.goal
+        self.onTrackStatus = self.progress >= self.onTrackValue
+        self.onTrackDiff = round(self.progress - self.onTrackValue, 2)
 
 
 class User:

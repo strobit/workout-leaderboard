@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import calendar
 import requests
 import bs4
 import json
@@ -11,7 +12,7 @@ import math
 
 def _scrape(url):
     try:
-        page = requests.get(url)
+        page = requests.get(url, timeout=5)
     except Exception as e:
         print(f"Error retrieving page: {e}")
         return 0
@@ -152,7 +153,8 @@ def current_week_timestamps():
 
     end_of_week = start_of_week + timedelta(days=6, hours=23, minutes=59, seconds=59)
 
-    return int(start_of_week.timestamp()), int(end_of_week.timestamp())
+    days_passed = (now - start_of_week).days
+    return (int(start_of_week.timestamp()), int(end_of_week.timestamp())), 7, days_passed
 
 
 def current_month_timestamps():
@@ -166,8 +168,10 @@ def current_month_timestamps():
         next_month = now.replace(month=now.month + 1, day=1)
 
     end_of_month = next_month - timedelta(seconds=1)
+    days_in_month = calendar.monthrange(now.year, now.month)[1]
+    days_passed = (now - start_of_month).days
 
-    return int(start_of_month.timestamp()), int(end_of_month.timestamp())
+    return (int(start_of_month.timestamp()), int(end_of_month.timestamp())), days_in_month, days_passed
 
 
 def current_year_timestamps():
@@ -181,15 +185,25 @@ def current_year_timestamps():
 
     # Last moment of current year
     end_of_year = next_year - timedelta(seconds=1)
+    days_in_year = 365
+    if calendar.isleap(datetime.now().year):
+        days_in_year += 1
+    days_passed = (now - start_of_year).days
 
-    return int(start_of_year.timestamp()), int(end_of_year.timestamp())
+    return (int(start_of_year.timestamp()), int(end_of_year.timestamp())), days_in_year, days_passed
 
 def current_lifetime_timestamps():
+    #TODO: change to config
+    birth = "02/05-1999"
     now = datetime.now()
-    next_year = now.replace(year=now.year + 1, month=1, day=1)
-    end_of_year = next_year - timedelta(seconds=1)
+    start_date = datetime.strptime(birth, "%d/%m-%Y")
+    end_date = start_date.replace(year=2082)
+    today = datetime.today().date()
+    
+    days_passed = (now - start_date).days
+    days_in_life = 83 * 365
 
-    return 0, int(end_of_year.timestamp())
+    return (0, int(end_date.timestamp())), days_in_life, days_passed
 
 
 # Example usage:

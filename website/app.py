@@ -58,14 +58,14 @@ def fastest(distance):
 @app.route("/user/<username>")
 def user_page(username):
     user = user_mgr.get_user_from_name(USERS, username)
+    timeframes = ["weekly", "monthly", "yearly", "lifetime"]
     if user is None:
         return render_template('error/404.html'), 404
-    return render_template('/user.html', user=user)
+    return render_template('/user.html', user=user, timeframes=timeframes)
 
 # This function should display each users individual goals, and if they have completed them
 @app.route("/user/<username>/goals")
 def goals_user(username):
-    # TODO: Sanitize distance
     user = user_mgr.get_user_from_name(USERS, username)
     if user is None:
         return render_template('error/404.html'), 404
@@ -105,6 +105,21 @@ def goals_user_timeframe(username, timeframe):
             goal_list.append(g)
     
     return render_template('/goals/goals_user_timeframe.html', user=user, goals=goal_list, timeframe=timeframe)
+
+@app.route("/<username>/goals/<timeframe>/details")
+def goals_user_timeframe_details(username, timeframe):
+    # TODO: Sanitize distance
+    user = user_mgr.get_user_from_name(USERS, username)
+    if user is None or user.goals is None:
+        return render_template('error/404.html'), 404
+    
+    goal_list = []
+    for g in user.goals:
+        if g.timeframe == timeframe:
+            goal_list.append(g)
+    
+    return render_template('/goals/goals_user_timeframe_details.html', user=user, goals=goal_list, timeframe=timeframe)
+
 
 #TODO: Decide if this function is needed
 @app.route("/<username>/goal/<int:i>")
@@ -174,14 +189,13 @@ def update_at_top_of_hour():
 
 
 
-# TODO:
 # STARTUP
 # 1. Load config
 # 2. Load cache
 # 2.1 Check latest update time
 # 2.2 If older then 1h update
 # 3. Update each hour
-# 3.1 Save to cache
+# 3.1 Save to cache?
 
 # TODO: Read config for update time frequency instead fixed of 1h
 
