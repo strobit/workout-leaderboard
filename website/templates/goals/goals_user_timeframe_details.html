@@ -1,0 +1,34 @@
+<div>
+    {% if goals|length > 0 %}
+        <h4>{{timeframe}} goals for {{ user.name }}</h4>
+        {% for goal in goals %}
+            <div class="progressbar-box">
+                <p style="width: 100px;">{{ goal.label }} {{ goal.type }}</p>
+                <progress class="progressbar" max="100" value="{{ goal.progressPercentage }}">
+                    {{ goal.progressPercentage }} %
+                </progress>
+                <p style="padding-left: 10px;">
+                    {{ goal.progress }} / {{ goal.goal }} {{ goal.unit }} ( {{ goal.progressPercentage }} %)
+                </p>
+            </div>
+            {% if goal.progress < goal.goal %}
+                <p>To achieve your goal you need a daily avarage of {{goal.onTrackDailyAverage}} {{goal.unit}}.</p>
+            {% endif %}
+            <div style="display: flex; column-gap: 3px;">
+            {% if goal.progress > goal.goal %}
+                <p>You have achieved you goal, &#11088; to you!</p>
+            {% elif goal.onTrackStatus %}
+                <p>You on track for your goal. You are  </p>
+                <p style="color: #32c21f">{{goal.onTrackDiff}}</p>
+                <p>{{goal.unit}} ahead.</p>
+            {% elif goal.onTrackStatus == False %}
+                <p>You are not on track for your goal. You are  </p>
+                <p style="color: #c21f1f">{{goal.onTrackDiff}}</p>
+                <p>{{goal.unit}} behind.</p>
+            {% else %}
+                <p>Could not calculate status...</p>
+            {% endif %}
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>

@@ -49,8 +49,15 @@
         <span style="color: #c21f1f">-23km</span>
         behind the progress towards your goal of 850 km a month.
     </p>
-    <div data-src="/user/{{user.name}}/goals"></div>
-
+    <p>
+        Another thing is stats I guess.
+    </p>
+    <!-- <div data-src="/user/{{user.name}}/goals"></div> -->
+    {% for t in timeframes %}
+    <div style="background-color: rgb(139, 139, 139); ">
+        <div data-src="/{{user.name}}/goals/{{t}}/details"></div>
+    </div>
+    {% endfor %}
 </body>
 
 </html>
