@@ -126,7 +126,8 @@ class User:
     def update_user(self, global_goals):
         self.data = {}
         self.data["progress"] = sfs_scraper.scrape_current_month(self.url)
-        self.data["best_efforts"] = sfs_scraper.scrape_best_efforts(self.url, "Run", global_goals)
+        #self.data["best_efforts"] = sfs_scraper.scrape_best_efforts(self.url, "Run", global_goals)
+        self.data["best_efforts"] = sfs_scraper.scrape_best_efforts(self.url)
         text = sfs_scraper.scrape_all_activities(self.url)
         self.data["stats"] = sfs_scraper.extract_values(text)
         if text != 0:

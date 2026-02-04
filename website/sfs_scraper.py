@@ -36,7 +36,10 @@ def scrape_current_month(url):
     soup = bs4.BeautifulSoup(page.content, 'html.parser')
     ret = soup.find(class_="flex items-center gap-x-0.5 pr-2")
     ret = ret.find("div")
-    # print(ret)
+
+    if ret == None:
+        return 0
+
     return int(ret.text)
 
 def timestamp_to_seconds(timestamp):
@@ -50,53 +53,66 @@ def timestamp_to_seconds(timestamp):
         seconds += int(t[i]) * math.pow(60, len(t) - i - 1)
     return seconds
 
-def scrape_best_efforts(url, sport, goals=None):
+# TODO: Instead of this function. Calculate this myself?
+def scrape_best_efforts(url):
     
     url = f"{url}/best-efforts.html"
     page = _scrape(url)
     if page == 0:
         return 0
-    
+
+    results = {}
     soup = bs4.BeautifulSoup(page.content, 'html.parser')
-    #print(soup)
-    #with open('out.txt', 'w') as output:
-    #    output.write(str(soup))
-    results = soup.find(id=f"bestEfforts{sport}")
-    if results == None:
-        print(f"Could not find bestEfforts{sport}")
+    sports = soup.find(id="bestEffortsActivityTypeTabContent")
+    if sports == None: # This happens when only one sport is registered
+        print(f"Could not find 'bestEffortsActivityTypeTab' for at: {url}")
+        #soup.find(id="bestEffortsActivityTypeTabContent")
         return 0
-    
-    best_efforts = {}
-    results = results.findAll(class_="bg-white border-b")
-    for res in results:
-        distance = res.find(class_="font-medium text-blue-600 hover:underline")
-        distance = distance.text.strip().replace(" ", "")
-        
-        metrics = res.findAll(class_="px-2 py-2 truncate")
-        # for m in metrics:
-        #     print(m.text)
-        # print("Dist :", distance)
-        # print("Date:", metrics[0].text.strip())
-        # print("Time:", metrics[1].text.split()[0].strip())
-        # print("Name:", metrics[2].text.strip())
-        best_efforts[distance] = {}
-        best_efforts[distance]["date"] = metrics[0].text.strip()
-        try:
-            best_efforts[distance]["time"] = metrics[1].text.strip().split("\n")[0]
-            best_efforts[distance]["timeSeconds"] = timestamp_to_seconds(best_efforts[distance]["time"])
-        except:
-            best_efforts[distance]["time"] = ""
-            best_efforts[distance]["timeSeconds"] = 0
-        if goals != None:
-            if distance in goals["time"]:
-                best_efforts[distance]["timeGoal"] = goals["time"][distance]
-                if best_efforts[distance]["timeSeconds"] != 0:
-                    best_efforts[distance]["timeGoalPercentage"] = round(goals["time"][distance]*100/best_efforts[distance]["timeSeconds"], 2)
-        best_efforts[distance]["name"] = metrics[2].text.strip()
-        
-    #print(best_efforts)
-    return best_efforts
-            
+    sports = sports.findChildren("div", recursive=False)
+    #sports = sports_soup.findAll('a')
+    #sports = [s.attrs['aria-controls'] for s in sports]
+    #sports = [s.attrs['bestEffortsRide'] for s in sports]
+
+    for sport_soup in sports:
+        sport_name = sport_soup.attrs['id']
+        #timeframe_soup = soup.find(id=sport_name)
+        timeframes = sport_soup.findAll('a')
+        tt = []
+        for t in timeframes:
+            if 'aria-controls' in t.attrs:
+                tt.append(t.attrs['aria-controls'])
+        #timeframes = [t.attrs['aria-controls'] for t in timeframes]
+        timeframe_result = {}
+        for timeframe in tt:
+            best_effort_table_soup = soup.find(id=timeframe)
+            sub_sport_names = best_effort_table_soup.findAll(class_="px-2 py-3")
+            sub_sport_names = [name.text.strip() for name in sub_sport_names]
+            subsport_result = {}
+
+            best_effort_soup = best_effort_table_soup.findAll(class_="bg-white border-b")
+            for distance_soup in best_effort_soup:
+                distance = distance_soup.find(class_="font-medium text-blue-600 hover:underline")
+                distance = distance.text.strip().replace(" ", "")
+
+                subsport_result[distance] = {}
+                sub_sport_efforts = distance_soup.findAll(class_="px-2 py-2 truncate")
+                for i, effort in enumerate(sub_sport_efforts):
+                    r = {}
+                    r["date"] = effort.text.strip()
+                    try:
+                        r["time"] = effort.text.strip().split("\n")[0]
+                        r["timeSeconds"] = timestamp_to_seconds(r["time"])
+                    except:
+                        r["time"] = ""
+                        r["timeSeconds"] = 0
+                    try:
+                        r["name"] = effort.text.strip()
+                    except:
+                        r["name"] = None
+                    subsport_result[distance][sub_sport_names[i]] = r
+            timeframe_result[timeframe] = subsport_result
+        results[sport_name] = timeframe_result
+    return results
 
 def scrape_all_activities(url):
     url = f"{url}/fetch-json/activity-data-table.json"
@@ -229,3 +245,8 @@ def current_lifetime_timestamps():
 # print(text)
 
 #print(week_dates())
+
+# text = scrape_best_efforts("https://biking.strobe.nu")
+# with open("best_efforts.json", "w") as f:
+#   f.write(json.dumps(text, indent=4))
+# print(text)
