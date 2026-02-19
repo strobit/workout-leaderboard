@@ -136,10 +136,11 @@ def get_longest_distance(activities, category):
 
 def extract_values(text):
     stats = {}
-    if text != 0:
+    try:
         activities = json.loads(text)
-    else:
+    except:
         activities = 0
+        print("Could not load json from text...")
         
 
     # print(get_longest_distance(activities, "Run"))

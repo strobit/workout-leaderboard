@@ -130,10 +130,11 @@ class User:
         self.data["best_efforts"] = sfs_scraper.scrape_best_efforts(self.url)
         text = sfs_scraper.scrape_all_activities(self.url)
         self.data["stats"] = sfs_scraper.extract_values(text)
-        if text != 0:
+        try:
             self.data["activities"] = json.loads(text)
-        else:
+        except:
             self.data["activities"] = None
+            print(f"User {self.name}: Could not load activities from json..." )
         
         if self.goals != None:
             for g in self.goals:
